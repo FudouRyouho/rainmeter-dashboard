@@ -137,9 +137,9 @@
       }
 
       if (window.HeartbeatInstance) {
-        HeartbeatInstance.subscribe('gpu-m', measure, { phase: 'measure' });
-        HeartbeatInstance.subscribe('gpu-c', compute, { phase: 'compute' });
-        HeartbeatInstance.subscribe('gpu-r', render, { phase: 'render' });
+        HeartbeatInstance.subscribe({ id: 'gpu-m', phase: 'measure', run: measure });
+        HeartbeatInstance.subscribe({ id: 'gpu-c', phase: 'compute', run: compute });
+        HeartbeatInstance.subscribe({ id: 'gpu-r', phase: 'render', run: render });
       }
     });
   }

@@ -124,9 +124,9 @@
       }
 
       if (window.HeartbeatInstance) {
-        HeartbeatInstance.subscribe('cpu-m', measure, { phase: 'measure' });
-        HeartbeatInstance.subscribe('cpu-c', compute, { phase: 'compute' });
-        HeartbeatInstance.subscribe('cpu-r', render, { phase: 'render' });
+        HeartbeatInstance.subscribe({ id: 'cpu-m', phase: 'measure', run: measure });
+        HeartbeatInstance.subscribe({ id: 'cpu-c', phase: 'compute', run: compute });
+        HeartbeatInstance.subscribe({ id: 'cpu-r', phase: 'render', run: render });
       }
     });
   }

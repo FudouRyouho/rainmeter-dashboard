@@ -21,7 +21,7 @@ test('native GPU temperature updates both summaries and retains right clock', ()
     fmtPct: n => `${n}%`, fmtMHz: n => `${n} MHz`, fmtDegC: n => `${Math.round(n)} °C`,
     fmtGB: n => `${n} GB`, fmtVolt: n => `${n} V`, fmtRPM: n => `${n} RPM`
   };
-  const HeartbeatInstance = {subscribe: (id, fn) => { callbacks[id] = fn; }};
+  const HeartbeatInstance = {subscribe: ({id, run}) => { callbacks[id] = run; }};
   const context = {window: {RainmeterUtils: U, GraphHelper: GH, HeartbeatInstance},
     HeartbeatInstance, AlertHelper, document: {querySelectorAll: () => []}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../bundle/gpu.bundle.js'), 'utf8'), context);
