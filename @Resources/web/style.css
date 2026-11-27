@@ -254,10 +254,10 @@ body {
   --series-color: var(--gpu-sram, var(--series-sram));
 }
 [data-series="gpu-fan-rpm"] {
-  --series-color: var(--gpu-fan-rpm, var(--series-fan));
+  --series-color: var(--gpu-fan, var(--series-fan));
 }
 [data-series="gpu-vram-clock"] {
-  --series-color: var(--gpu-vram-clock, var(--series-vramclock));
+  --series-color: var(--gpu-vramclock, var(--series-vramclock));
 }
 /* DISK declarativo con fallbacks */
 [data-series="disk-usage"] {
