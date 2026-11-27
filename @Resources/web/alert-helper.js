@@ -1,7 +1,9 @@
 (function () {
   const severityRank = { normal: 0, warn: 1, crit: 2 };
   function computeState(value, cfg) {
-    if (!cfg) return 'normal';
+    // Sin configuración, o política explícita `direction: 'none'`: normal.
+    // Normal aquí significa «sin umbral definido», no «evaluado y sano».
+    if (!cfg || cfg.direction === 'none') return 'normal';
     let v = value;
     if (cfg.direction === 'saturation' && cfg.capacity) {
       v = (value / cfg.capacity) * 100;

@@ -1,14 +1,16 @@
 /**
- * Helper de texto: aplica clases de color según `data-state` en cada ítem.
- * Mantiene la separación de responsabilidades respecto al helper de cálculo.
+ * Helper de texto: aplica clases de color según `data-alert` en cada ítem.
+ * `data-alert` es el único contrato de severidad: lo escribe
+ * `AlertHelper.assignState` con `normal | warn | crit`. (`data-state` queda
+ * reservado a los tokens de UI de `DataState`.) Ver docs/alert-contract.md.
  *
- * Estados → clases:
- *  - normal  → .text-normal
- *  - alerta  → .text-alerta
- *  - peligro → .text-peligro
+ * data-alert → clase (nombres de clase CSS sin cambios):
+ *  - normal → .text-normal
+ *  - warn   → .text-alerta
+ *  - crit   → .text-peligro
  */
 (function () {
-  const MAP = { normal: 'text-normal', alerta: 'text-alerta', peligro: 'text-peligro' };
+  const MAP = { normal: 'text-normal', warn: 'text-alerta', crit: 'text-peligro' };
 
   /**
    * Aplica la clase de color correspondiente al estado del elemento.
@@ -16,21 +18,21 @@
    */
   function apply(el) {
     if (!el) return;
-    const state = el.getAttribute('data-state');
+    const state = el.getAttribute('data-alert');
     if (!state) return;
     el.classList.remove('text-normal', 'text-alerta', 'text-peligro');
     el.classList.add(MAP[state] || 'text-normal');
   }
 
-  /** Escanea el documento y aplica clases a todos los elementos con `data-state`. */
+  /** Escanea el documento y aplica clases a todos los elementos con `data-alert`. */
   function scan() {
-    document.querySelectorAll('[data-state]').forEach(apply);
+    document.querySelectorAll('[data-alert]').forEach(apply);
   }
 
-  // Observa cambios de `data-state` en todo el árbol
+  // Observa cambios de `data-alert` en todo el árbol
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
-      if (m.type === 'attributes' && m.attributeName === 'data-state') {
+      if (m.type === 'attributes' && m.attributeName === 'data-alert') {
         apply(/** @type {Element} */ (m.target));
       }
     }
@@ -38,7 +40,7 @@
 
   function start() {
     if (!document.body) return;
-    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-alert'] });
     scan();
   }
 

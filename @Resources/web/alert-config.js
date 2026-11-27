@@ -10,6 +10,9 @@ window.ALERT_INDEX = ({
   'net-pingMs': { direction: 'high_is_bad', warn: 20, crit: 30 },
   'disk-usagePct': { direction: 'high_is_bad', warn: 80, crit: 95 },
   'disk-latency': { direction: 'high_is_bad', warn: 40, crit: 50 },
+  // Espacio USADO (%): política deliberada sin umbral → siempre normal.
+  // No reutiliza disk-freePct (concepto inverso) ni disk-usagePct (actividad).
+  'disk-usedPct': { direction: 'none' },
   'disk-freePct': { direction: 'low_is_bad', warn: 20, crit: 10 },
   'disk-readKBps': { direction: 'saturation', warn: 85, crit: 95, capacity: 120000 },
   'disk-writeKBps': { direction: 'saturation', warn: 85, crit: 95, capacity: 120000 },
