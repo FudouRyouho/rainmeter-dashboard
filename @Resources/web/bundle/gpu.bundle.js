@@ -79,6 +79,7 @@
 
           var rightRoot = U.getRightRoot('gpu');
           U.setField('gpu-right-usage', AlertHelper.fmtPct(S.usage), rightRoot);
+          U.setField('gpu-right-temp', S.tempC ? AlertHelper.fmtDegC(S.tempC) : '--°C', rightRoot);
           U.setField('gpu-right-vramDedicated', vramDedStr, rightRoot);
           U.setField('gpu-right-vramTotal', vramTotStr, rightRoot);
           U.setField('gpu-right-clock', S.clockMHz ? AlertHelper.fmtMHz(S.clockMHz) : '-- MHz', rightRoot);
