@@ -509,7 +509,7 @@
       var ringU = GraphHelper.createRing(50);
       var ringF = GraphHelper.createRing(50);
       var ringT = GraphHelper.createRing(50);
-      var W = 176, H = 60, padTop = 2, padBottom = 2;
+      var padTop = 2, padBottom = 2;
 
       setInterval(function(){
         var u = cpuUsage.next();
@@ -526,12 +526,18 @@
         GraphHelper.push(ringU, GraphHelper.normalize(u, 0, 100));
         GraphHelper.push(ringF, GraphHelper.normalize(clock, baseClock, boostClock));
         GraphHelper.push(ringT, GraphHelper.normalize(t, 30, 95));
-        var dU = GraphHelper.toPath(GraphHelper.values(ringU), W, H, padTop, padBottom);
-        var dF = GraphHelper.toPath(GraphHelper.values(ringF), W, H, padTop, padBottom);
-        var dT = GraphHelper.toPath(GraphHelper.values(ringT), W, H, padTop, padBottom);
-        if (pathUsageEl) pathUsageEl.setAttribute('d', dU);
-        if (pathClockEl) pathClockEl.setAttribute('d', dF);
-        if (pathTempEl)  pathTempEl.setAttribute('d', dT);
+        if (pathUsageEl) {
+          var sU = GraphHelper.getSizeForPath(pathUsageEl);
+          pathUsageEl.setAttribute('d', GraphHelper.toPath(GraphHelper.values(ringU), sU.width, sU.height, padTop, padBottom));
+        }
+        if (pathClockEl) {
+          var sF = GraphHelper.getSizeForPath(pathClockEl);
+          pathClockEl.setAttribute('d', GraphHelper.toPath(GraphHelper.values(ringF), sF.width, sF.height, padTop, padBottom));
+        }
+        if (pathTempEl) {
+          var sT = GraphHelper.getSizeForPath(pathTempEl);
+          pathTempEl.setAttribute('d', GraphHelper.toPath(GraphHelper.values(ringT), sT.width, sT.height, padTop, padBottom));
+        }
       }, 1000);
     })();
 
