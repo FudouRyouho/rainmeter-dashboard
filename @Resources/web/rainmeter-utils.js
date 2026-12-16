@@ -13,24 +13,24 @@
 
   var _measureCache = {};
 
-  function findNativeAPI() {
-    try {
-      if (window.RainmeterAPI) return window.RainmeterAPI;
-      if (window.RM) return window.RM;
+  // Diagnostics are deduplicated by kind|stage|name|message and kept in local JS state.
+  var _diagSeen = {};
+  var _diagnostics = [];
 
-      var sync = (window.chrome && window.chrome.webview && window.chrome.webview.hostObjects && window.chrome.webview.hostObjects.sync);
-      if (sync) {
-        var aliases = ['RM', 'RainmeterAPI', 'Rainmeter'];
-        for (var i = 0; i < aliases.length; i++) {
-          try {
-            var proxy = sync[aliases[i]];
-            if (proxy) return proxy;
-          } catch (e) { }
-        }
-      }
+  function reportDiagnostic(kind, stage, name, error, text) {
+    var msg = error ? String((error && error.message) || error) : '';
+    var key = [kind, stage, name || '', msg].join('|');
+    if (_diagSeen[key]) return;
+    _diagSeen[key] = true;
+    var record = { kind: kind, stage: stage, name: name || null, error: error || null, message: text };
+    _diagnostics.push(record);
+    try {
+      console.warn('%c[RainmeterAPI] ' + text + ' (stage: ' + stage + (name ? ', measure: ' + name : '') + (msg ? ', error: ' + msg : '') + ')',
+        'color: #ff9800; font-weight: bold;', error || '');
     } catch (e) { }
-    
-    // Auditoría v0.0.2: Retornar un objeto mock mínimo para prevenir crashes
+  }
+
+  function makeFallback() {
     return {
       __isFallback: true,
       GetMeasure: function() { return { GetValue: function(){return 0;}, GetString: function(){return "";}, Update: function(){} }; },
@@ -38,33 +38,74 @@
     };
   }
 
-  function MeasureWrapper(name, nativeObj) {
+  // Returns { api, fallback, kind, stage, error }. Fallback status is tracked here,
+  // never read from the (possibly COM-backed) api object.
+  function discoverAPI() {
+    var kind = 'missing-bridge', stage = 'window', error = null, errorStage = null;
+    try {
+      if (window.RainmeterAPI) return { api: window.RainmeterAPI, fallback: false };
+      if (window.RM) return { api: window.RM, fallback: false };
+
+      var wv = window.chrome && window.chrome.webview;
+      if (wv) {
+        kind = 'bridge-discovery-failed'; stage = 'chrome.webview.hostObjects';
+        var sync = wv.hostObjects && wv.hostObjects.sync;
+        if (sync) {
+          var aliases = ['RM', 'RainmeterAPI', 'Rainmeter'];
+          for (var i = 0; i < aliases.length; i++) {
+            stage = 'hostObjects.sync.' + aliases[i];
+            try {
+              var proxy = sync[aliases[i]];
+              if (proxy) return { api: proxy, fallback: false };
+            } catch (e) {
+              if (!errorStage) { error = e; errorStage = stage; }
+            }
+          }
+        }
+      }
+    } catch (e) { error = e; }
+    return { api: makeFallback(), fallback: true, kind: kind, stage: errorStage || stage, error: error };
+  }
+
+  function findNativeAPI() { return discoverAPI().api; }
+
+  function describeUnavailable(d) {
+    if (d.kind === 'bridge-discovery-failed') {
+      return 'No disponible: usando fallback; el transporte WebView existe pero no se encontró el host nativo, las medidas son no disponibles (no son 0 válidos).';
+    }
+    return 'No disponible: usando fallback; no hay puente Rainmeter, las medidas son no disponibles (no son 0 válidos).';
+  }
+
+  function MeasureWrapper(name, nativeObj, unavailable) {
     this.name = name;
     this.native = nativeObj;
     this.ok = !!nativeObj;
+    this.unavailable = !!unavailable || !nativeObj;
   }
 
   MeasureWrapper.prototype.getValue = function () {
     if (!this.native) return 0;
-    try {
-      // Intento directo sin comprobación de tipo para evitar proxies perezosos de WebView2
-      try { return this.native.GetValue(); } catch(e1) {
-        try { return this.native.GetNumber(); } catch(e2) {
-          if (this.native.DoubleValue !== undefined) return this.native.DoubleValue;
-          return 0;
-        }
-      }
-    } catch (e) { return 0; }
+    try { return this.native.GetValue(); } catch (originalError) {
+      try { return this.native.GetNumber(); } catch (alternateError) { }
+      try {
+        var value = this.native.DoubleValue;
+        if (value !== undefined) return value;
+      } catch (propertyError) { }
+      reportDiagnostic('measure-unavailable', 'getValue', this.name, originalError, 'Medida no disponible: se devuelve 0 por compatibilidad');
+      return 0;
+    }
   };
 
   MeasureWrapper.prototype.getString = function () {
     if (!this.native) return "";
-    try {
-      try { return this.native.GetString(); } catch(e1) {
-        if (this.native.StringValue !== undefined) return this.native.StringValue;
-        return "";
-      }
-    } catch (e) { return ""; }
+    try { return this.native.GetString(); } catch (originalError) {
+      try {
+        var value = this.native.StringValue;
+        if (value !== undefined) return value;
+      } catch (propertyError) { }
+      reportDiagnostic('measure-unavailable', 'getString', this.name, originalError, 'Medida no disponible: se devuelve "" por compatibilidad');
+      return "";
+    }
   };
 
   MeasureWrapper.prototype.getNumber = function() { return this.getValue(); };
@@ -78,10 +119,15 @@
     _api: null,
     
     getMeasure: function (name) {
-      if (!this._api) this._api = findNativeAPI();
+      if (!this._api) { var d0 = discoverAPI(); this._api = d0.api; this._fallback = d0.fallback; }
       if (!this._api) return new MeasureWrapper(name, null);
 
       if (_measureCache[name]) return _measureCache[name];
+
+      if (this._fallback) {
+        reportDiagnostic('measure-unavailable', 'GetMeasure', name, null, 'Medida no disponible: no hay puente nativo');
+        return (_measureCache[name] = new MeasureWrapper(name, this._api.GetMeasure(name), true));
+      }
 
       try {
         var nativeM = this._api.GetMeasure(name);
@@ -89,8 +135,10 @@
         
         var wrapper = new MeasureWrapper(name, nativeM);
         if (wrapper.ok) _measureCache[name] = wrapper;
+        else reportDiagnostic('measure-unavailable', 'GetMeasure', name, null, 'Medida no disponible: el host no devolvió la medida');
         return wrapper;
       } catch (e) {
+        reportDiagnostic('measure-unavailable', 'GetMeasure', name, e, 'Medida no disponible: GetMeasure falló');
         return new MeasureWrapper(name, null);
       }
     },
@@ -99,21 +147,21 @@
 
     whenReady: function (cb) {
       var self = this;
-      var api = findNativeAPI();
-      if ((!api || api.__isFallback) && this._retries < 10) {
+      var d = discoverAPI();
+      if (d.fallback && this._retries < 10) {
         this._retries++;
         setTimeout(function () { self.whenReady(cb); }, 200);
         return;
       }
+      var api = d.api;
       this._api = api;
+      this._fallback = d.fallback;
       setTimeout(function () { 
-        if (!window.__RM_DIAGNOSED) {
+        if (d.fallback) {
+          reportDiagnostic(d.kind, d.stage, null, d.error, describeUnavailable(d));
+        } else if (!window.__RM_DIAGNOSED) {
           window.__RM_DIAGNOSED = true;
-          if (api.__isFallback) {
-            console.warn('%c[RainmeterAPI] No disponible: usando fallback, todas las medidas devolverán 0.', 'color: #ff9800; font-weight: bold;');
-          } else {
-            console.info('%c[RainmeterAPI] Conectado exitosamente.', 'color: #4caf50; font-weight: bold;');
-          }
+          console.info('%c[RainmeterAPI] Conectado exitosamente.', 'color: #4caf50; font-weight: bold;');
         }
         cb(api); 
       }, 300);
@@ -205,6 +253,7 @@
   window.Rainmeter = Rainmeter;
   window.RainmeterUtils = {
     getAPI: findNativeAPI,
+    getDiagnostics: function () { return _diagnostics.slice(); },
     whenReady: Rainmeter.whenReady.bind(Rainmeter),
     getMeasure: function (api, name) { return Rainmeter.getMeasure(name); },
     getMeasures: getMeasures,
