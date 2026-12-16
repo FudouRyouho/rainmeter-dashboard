@@ -1,15 +1,12 @@
 /**
- * RainmeterUtils v0.0.4 (API Khanhas + UI Helpers integrados)
- * -----------------------------------------------------------
- * Proporciona un puente avanzado a Rainmeter, respetando los métodos 
- * C# nativos (GetValue/GetString) y exponiendo todos los helpers 
- * visuales de interfaz (setField, setState, etc.) que los bundles requieren.
+ * Rainmeter bridge and UI helpers for legacy measure objects and synchronous
+ * WebView2 value expansion. Native reads remain distinct from browser mocks.
  */
 
 (function (window) {
   'use strict';
 
-  // --- Capa de Comunicación con Rainmeter ---
+  // Rainmeter communication.
 
   var _measureCache = {};
 
@@ -38,13 +35,19 @@
     };
   }
 
+  function contract(api) {
+    try { if (typeof api.GetMeasure === 'function') return 'legacy'; } catch (e) { }
+    try { if (typeof api.ReplaceVariables === 'function') return 'replace'; } catch (e) { }
+    return null;
+  }
+
   // Returns { api, fallback, kind, stage, error }. Fallback status is tracked here,
   // never read from the (possibly COM-backed) api object.
   function discoverAPI() {
     var kind = 'missing-bridge', stage = 'window', error = null, errorStage = null;
     try {
-      if (window.RainmeterAPI) return { api: window.RainmeterAPI, fallback: false };
-      if (window.RM) return { api: window.RM, fallback: false };
+      if (window.RainmeterAPI && contract(window.RainmeterAPI)) return { api: window.RainmeterAPI, fallback: false };
+      if (window.RM && contract(window.RM)) return { api: window.RM, fallback: false };
 
       var wv = window.chrome && window.chrome.webview;
       if (wv) {
@@ -56,7 +59,7 @@
             stage = 'hostObjects.sync.' + aliases[i];
             try {
               var proxy = sync[aliases[i]];
-              if (proxy) return { api: proxy, fallback: false };
+              if (proxy && contract(proxy)) return { api: proxy, fallback: false };
             } catch (e) {
               if (!errorStage) { error = e; errorStage = stage; }
             }
@@ -111,8 +114,7 @@
   MeasureWrapper.prototype.getNumber = function() { return this.getValue(); };
 
   MeasureWrapper.prototype.update = function () {
-    // DESACTIVADO: Evitar saturación del plugin con Bangs !UpdateMeasure.
-    // Rainmeter ya actualiza las medidas cada ciclo con UpdateDivider=1.
+    // Rainmeter updates measures each cycle; do not flood it with update bangs.
   };
 
   var Rainmeter = {
@@ -127,6 +129,30 @@
       if (this._fallback) {
         reportDiagnostic('measure-unavailable', 'GetMeasure', name, null, 'Medida no disponible: no hay puente nativo');
         return (_measureCache[name] = new MeasureWrapper(name, this._api.GetMeasure(name), true));
+      }
+
+      if (contract(this._api) === 'replace') {
+        var api = this._api;
+        var adapted = new MeasureWrapper(name, {});
+        function readValue(numeric) {
+          var ref = '[' + name + (numeric ? ':32' : '') + ']';
+          try {
+            if (!/^[A-Za-z0-9_]+$/.test(name)) throw new Error('Invalid measure name');
+            var result = api.ReplaceVariables(ref);
+            if (typeof result !== 'string' || result === ref || (numeric && (!result.trim() || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(result.trim()) || !isFinite(Number(result))))) {
+              throw new Error('Unresolved or invalid measure value');
+            }
+            adapted.unavailable = false;
+            return numeric ? Number(result) : result;
+          } catch (e) {
+            adapted.unavailable = true;
+            reportDiagnostic('measure-unavailable', numeric ? 'getValue' : 'getString', name, e, 'Medida no disponible: lectura falló');
+            return numeric ? 0 : '';
+          }
+        }
+        adapted.getValue = function () { return readValue(true); };
+        adapted.getString = function () { return readValue(false); };
+        return (_measureCache[name] = adapted);
       }
 
       try {

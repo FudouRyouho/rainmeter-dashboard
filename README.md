@@ -22,7 +22,7 @@ No requiere un proceso de compilación para esta demo. Conservá las rutas relat
 
 La integración real está pensada para **Windows**: Rainmeter aloja el skin, el plugin WebView carga la interfaz y las medidas suministran los datos. Parte de la telemetría usa el registro de HWiNFO y requiere adaptar los índices al equipo.
 
-El proyecto utiliza un fork del plugin WebView. Este repositorio no incluye su binario ni una distribución verificada del fork: la demo web es la vía directa para probar el resultado sin esa dependencia.
+El destino de la integración es [NSTechBytes/WebView2 v1.0.0](https://github.com/NSTechBytes/WebView2/releases/tag/v1.0.0). Consultá la [guía de migración](docs/webview2-migration.md) para el contrato y sus límites. No se ha verificado una distribución ni la ejecución nativa de esta migración.
 
 ## Qué hay en el repositorio
 
