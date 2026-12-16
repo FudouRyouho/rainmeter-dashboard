@@ -2,9 +2,6 @@
   var U = window.RainmeterUtils;
   var GH = window.GraphHelper;
 
-  /**
-   * Auditoría v0.0.2: Estabilización del bundle CPU
-   */
   function start() {
     U.whenReady(function (api) {
       var measures = {
@@ -44,13 +41,7 @@
 
       function compute() {
         try {
-          var sumHWI = 0, cntHWI = 0;
-          measures.cpu_threads.forEach(function (m) {
-            if (m && m.ok) { var v = m.getNumber(); sumHWI += v; cntHWI++; }
-          });
-          
-          var usageHWI = cntHWI > 0 ? (sumHWI / cntHWI) : 0;
-          S.usage = usageHWI > 0 ? usageHWI : (measures.cpu_total ? measures.cpu_total.getNumber() : 0);
+          S.usage = measures.cpu_total ? measures.cpu_total.getNumber() : 0;
           S.proc = measures.process_count ? measures.process_count.getNumber() : 0;
           S.thr = measures.thread_count ? measures.thread_count.getNumber() : 0;
           S.tempC = measures.cpu_temp ? measures.cpu_temp.getNumber() : null;

@@ -27,6 +27,10 @@ El host nuevo ofrece `ReplaceVariables`, no `GetMeasure`. El adaptador mantiene 
 
 Referencias sin resolver, números vacíos o inválidos y errores del host producen el valor de compatibilidad 0 o cadena vacía con marca de no disponible y diagnóstico deduplicado; ese 0 no representa un dato válido.
 
+## Uso agregado de CPU
+
+`CPU_TOTAL` usa la medida nativa `CPU` de Rainmeter con `Processor=0`. El resumen, su gráfica y la alerta leen ese total, no el promedio de índices VSB que pueden corresponder a temperatura o reloj en otro equipo. Las lecturas por hilo siguen separadas y requieren sus propios índices HWiNFO.
+
 ## Verificación
 
 `node --test @Resources/web/tests/*.test.cjs` usa dobles del host: no verifica COM, el plugin instalado, sensores ni el renderizado nativo. La suite local y la verificación independiente pasaron 24/24 pruebas; las cinco pruebas nuevas del puente también pasaron de forma aislada.
