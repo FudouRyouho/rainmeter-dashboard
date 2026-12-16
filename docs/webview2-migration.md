@@ -31,6 +31,10 @@ Referencias sin resolver, números vacíos o inválidos y errores del host produ
 
 `CPU_TOTAL` usa la medida nativa `CPU` de Rainmeter con `Processor=0`. El resumen, su gráfica y la alerta leen ese total, no el promedio de índices VSB que pueden corresponder a temperatura o reloj en otro equipo. Las lecturas por hilo siguen separadas y requieren sus propios índices HWiNFO.
 
+## Acción de limpieza de memoria retirada
+
+El panel ya no ofrece el botón `Clear` ni envía `!CommandMeasure RunMemClean "Run"`. Esa acción no tenía una medida `RunMemClean` configurada en el skin actual; retirarla evita ofrecer una operación que no puede ejecutarse. No se implementa un limpiador alternativo ni se modifica la telemetría de memoria.
+
 ## Verificación
 
 `node --test @Resources/web/tests/*.test.cjs` usa dobles del host: no verifica COM, el plugin instalado, sensores ni el renderizado nativo. La suite local y la verificación independiente pasaron 24/24 pruebas; las cinco pruebas nuevas del puente también pasaron de forma aislada.

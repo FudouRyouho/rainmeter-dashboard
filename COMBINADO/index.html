@@ -1257,9 +1257,6 @@
             </div>
           </section>
 
-          <section id="ram-actions">
-            <div id="mem-clean-btn" class="tile-sub action-link">Clear</div>
-          </section>
         </div>
 
         <div class="right-panel" data-panel="gpu" data-group="gpu" style="display: none">
@@ -1996,22 +1993,6 @@
         allGraphs.forEach(function (svg) {
           // Evitar doble trabajo si ya fue procesado por explícito
           if (!svg.hasAttribute("data-grid")) applyGrid(svg);
-        });
-      })();
-
-      // Acción: ejecutar limpieza de memoria vía cmd (señal a RunCommand)
-      (function () {
-        var btn = document.getElementById("mem-clean-btn");
-        if (!btn) return;
-        btn.addEventListener("click", function () {
-          try {
-            // Requiere medida RunMemClean en COMBINADO.ini (ver docs)
-            RainmeterUtils.whenReady(function (api) {
-              if (api && typeof api.Bang === "function") {
-                api.Bang('!CommandMeasure RunMemClean "Run"');
-              }
-            }, 200);
-          } catch (e) {}
         });
       })();
     </script>

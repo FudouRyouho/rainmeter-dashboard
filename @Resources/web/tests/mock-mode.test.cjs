@@ -46,6 +46,12 @@ test('index enables mocks before loading the simulator only outside WebView', ()
   }
 });
 
+test('the dashboard does not expose the retired memory-clean action', () => {
+  const html = readFileSync(resolve(root, 'COMBINADO/index.html'), 'utf8');
+  assert.doesNotMatch(html, /\bmem-clean-btn\b/);
+  assert.doesNotMatch(html, /!CommandMeasure\s+RunMemClean\b/);
+});
+
 test('real render helpers leave simulated text, state and paths untouched', () => {
   let stateComputations = 0;
   const env = load({ mocks_disabled: false, AlertHelper: {
