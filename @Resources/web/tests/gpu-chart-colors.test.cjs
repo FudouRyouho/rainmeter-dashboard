@@ -22,7 +22,7 @@ test('GPU right chart colors and geometry in native bundle and mock', () => {
     const fixture = markup.replace('</body>', `
 <style>${read('@Resources/web/style.css')}</style>
 <script>window.mocks_disabled=true; window.reading=1000; window.RainmeterAPI={ReplaceVariables(ref){return ref.includes('GPU_FAN_RPM') ? String(reading) : ref.includes('GPU_VRAM_CLOCK_MHZ') ? String(reading*2) : ref.includes('GPU_TEMP_C') ? '62' : '0';}};
-window.callbacks={}; window.HeartbeatInstance={subscribe(id,fn){callbacks[id]=fn;}}; window.intervals=[]; window.setInterval=fn=>intervals.push(fn);</script>
+window.callbacks={}; window.HeartbeatInstance={subscribe(id,fn){if(typeof id==='object') callbacks[id.id]=id.run; else callbacks[id]=fn;}}; window.intervals=[]; window.setInterval=fn=>intervals.push(fn);</script>
 ${script('graph-helper.js')}${script('alert-helper.js')}${script('alert-config.js')}${script('rainmeter-utils.js')}${script('bundle/gpu.bundle.js')}
 <script>setTimeout(()=>{try {
 document.querySelector('#gpu-right').closest('.right-panel').style.display='block';

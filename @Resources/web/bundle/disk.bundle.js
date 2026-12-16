@@ -109,9 +109,9 @@
       }
 
       if (window.HeartbeatInstance) {
-        HeartbeatInstance.subscribe('disk' + idx + '-m', measure, { phase: 'measure' });
-        HeartbeatInstance.subscribe('disk' + idx + '-c', compute, { phase: 'compute' });
-        HeartbeatInstance.subscribe('disk' + idx + '-r', render, { phase: 'render' });
+        HeartbeatInstance.subscribe({ id: 'disk' + idx + '-m', phase: 'measure', run: measure });
+        HeartbeatInstance.subscribe({ id: 'disk' + idx + '-c', phase: 'compute', run: compute });
+        HeartbeatInstance.subscribe({ id: 'disk' + idx + '-r', phase: 'render', run: render });
       }
     });
   }

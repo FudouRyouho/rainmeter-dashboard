@@ -21,7 +21,7 @@ test('GPU temperature renders on both sides and mock and clock remain functional
     const markup = read('COMBINADO/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<link\b[^>]*>/gi, '');
     const fixture = markup.replace('</body>', `
 <script>window.mocks_disabled=true; window.reading=62.4; window.RainmeterAPI={ReplaceVariables(ref){return ref.includes('GPU_TEMP_C') ? (reading === null ? ref : String(reading)) : ref.includes('GPU_CLOCK_MHZ') ? '1234' : '0';}};
-window.callbacks={}; window.HeartbeatInstance={subscribe(id,fn){callbacks[id]=fn;}}; window.intervals=[]; window.setInterval=fn=>intervals.push(fn);</script>
+window.callbacks={}; window.HeartbeatInstance={subscribe(id,fn){if(typeof id==='object') callbacks[id.id]=id.run; else callbacks[id]=fn;}}; window.intervals=[]; window.setInterval=fn=>intervals.push(fn);</script>
 ${script('graph-helper.js')}${script('alert-helper.js')}${script('alert-config.js')}${script('rainmeter-utils.js')}${script('bundle/gpu.bundle.js')}
 <script>setTimeout(()=>{try {
 const get = k => document.querySelector('[data-field="'+k+'"]').textContent;

@@ -19,7 +19,7 @@ test('CPU usage text, graph and alert use the native total even with positive VS
   for (const total of [12, 0]) {
     const vsb = [66.2, 1.38, 41.3, 1410, 1750.2, 3, 36.2, 100, 2225, ...Array(7).fill(0)];
     const rings = [], fields = new Map(), states = new Map(), callbacks = new Map();
-    const HeartbeatInstance = { subscribe(name, callback) { callbacks.set(name, callback); } };
+    const HeartbeatInstance = { subscribe(name, callback) { if (typeof name === 'object') callbacks.set(name.id, name.run); else callbacks.set(name, callback); } };
     const measure = value => ({ ok: true, getNumber: () => value, getString: () => '' });
     const window = {
       HeartbeatInstance,
