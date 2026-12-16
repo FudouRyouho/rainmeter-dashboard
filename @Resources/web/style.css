@@ -687,15 +687,6 @@ body {
 
 /* (limpieza) Comentarios vacíos eliminados */
 
-/* Acción tipo enlace (uso general) */
-.action-link {
-  color: var(--fg);
-  transition: color 120ms ease-out;
-}
-.action-link:hover {
-  color: var(--accent, #55b2ff);
-}
-
 .right-panel {
   width: 100%; /* ocupar todo el ancho del track derecho */
   min-height: 100%;
