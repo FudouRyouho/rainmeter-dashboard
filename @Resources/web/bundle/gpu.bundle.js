@@ -4,9 +4,6 @@
 
   function toGB(mb) { return (Number(mb) || 0) / 1024.0; }
 
-  /**
-   * Auditoría v0.0.2: Estabilización del bundle GPU
-   */
   function start() {
     U.whenReady(function (api) {
       var m = {
@@ -79,6 +76,7 @@
 
           var rightRoot = U.getRightRoot('gpu');
           U.setField('gpu-right-usage', AlertHelper.fmtPct(S.usage), rightRoot);
+          U.setField('gpu-right-temp', S.tempC ? AlertHelper.fmtDegC(S.tempC) : '--°C', rightRoot);
           U.setField('gpu-right-vramDedicated', vramDedStr, rightRoot);
           U.setField('gpu-right-vramTotal', vramTotStr, rightRoot);
           U.setField('gpu-right-clock', S.clockMHz ? AlertHelper.fmtMHz(S.clockMHz) : '-- MHz', rightRoot);
@@ -114,10 +112,10 @@
             U.setPathD(el, GH.toPathFromRing(rS, s.width, s.height, 2, 2, 0, 0, 0, 100));
           });
 
-          // Gráficos adicionales del panel derecho
+          // Additional right-panel graphs
           document.querySelectorAll('path[data-series="gpu-vcore"]').forEach(el => {
             var s = GH.getSizeForPath(el);
-            // Cap de 1.5V para que 1V se vea a mitad de altura aprox
+            // A 1.5 V cap places 1 V near the middle of the graph.
             U.setPathD(el, GH.toPathFromRing(rVCore, s.width, s.height, 2, 2, 0, 0, 0, 1.5));
           });
           document.querySelectorAll('path[data-series="gpu-fan-rpm"]').forEach(el => {
