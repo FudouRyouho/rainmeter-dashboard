@@ -237,7 +237,9 @@
     }
     if (!el) return;
     try { 
-      var st = window.AlertHelper && window.AlertHelper.computeState(value, window.ALERT_INDEX && window.ALERT_INDEX[cfgKey]); 
+      var cfg = window.ALERT_INDEX && window.ALERT_INDEX[cfgKey];
+      if (!cfg && cfgKey === 'disk-usedPct') cfg = { direction: 'high_is_bad', warn: 90, crit: 95 };
+      var st = window.AlertHelper && window.AlertHelper.computeState(value, cfg);
       if (st) window.AlertHelper.assignState(el, st); 
     } catch (e) { }
   }
