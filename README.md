@@ -48,7 +48,9 @@ La demo no necesita Node.js. Para ejecutar las pruebas de regresión del arranqu
 node --test @Resources/web/tests/*.test.cjs
 ```
 
-Estas pruebas comprueban la selección de mocks, la protección de la UI simulada, los reintentos de arranque y la compatibilidad del puente mediante dobles de prueba. No sustituyen una ejecución de Rainmeter en Windows.
+Las pruebas cubren mocks, arranque y compatibilidad del puente, además de regresiones DOM con los scripts del dashboard en un navegador Chromium real. Para estas últimas necesitás Edge, Chrome o Chromium instalado; se buscan rutas habituales y podés indicar otra con `CHROME_BIN` o `BROWSER_BIN`. El navegador usa un perfil temporal aislado; las pruebas no instalan dependencias ni usan tu perfil personal.
+
+Los casos con lecturas controladas no sustituyen una ejecución de Rainmeter con COM y sensores reales en Windows.
 
 ## Historia
 
