@@ -509,7 +509,7 @@
       var ringU = GraphHelper.createRing(50);
       var ringF = GraphHelper.createRing(50);
       var ringT = GraphHelper.createRing(50);
-      var W = 176, H = 60, padTop = 2, padBottom = 2;
+      var padTop = 2, padBottom = 2;
 
       setInterval(function(){
         var u = cpuUsage.next();
@@ -526,9 +526,12 @@
         GraphHelper.push(ringU, GraphHelper.normalize(u, 0, 100));
         GraphHelper.push(ringF, GraphHelper.normalize(clock, baseClock, boostClock));
         GraphHelper.push(ringT, GraphHelper.normalize(t, 30, 95));
-        var dU = GraphHelper.toPath(GraphHelper.values(ringU), W, H, padTop, padBottom);
-        var dF = GraphHelper.toPath(GraphHelper.values(ringF), W, H, padTop, padBottom);
-        var dT = GraphHelper.toPath(GraphHelper.values(ringT), W, H, padTop, padBottom);
+        var sizeU = GraphHelper.getSizeForPath(pathUsageEl);
+        var sizeF = GraphHelper.getSizeForPath(pathClockEl);
+        var sizeT = GraphHelper.getSizeForPath(pathTempEl);
+        var dU = GraphHelper.toPath(GraphHelper.values(ringU), sizeU.width, sizeU.height, padTop, padBottom);
+        var dF = GraphHelper.toPath(GraphHelper.values(ringF), sizeF.width, sizeF.height, padTop, padBottom);
+        var dT = GraphHelper.toPath(GraphHelper.values(ringT), sizeT.width, sizeT.height, padTop, padBottom);
         if (pathUsageEl) pathUsageEl.setAttribute('d', dU);
         if (pathClockEl) pathClockEl.setAttribute('d', dF);
         if (pathTempEl)  pathTempEl.setAttribute('d', dT);
