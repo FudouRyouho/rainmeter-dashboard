@@ -104,9 +104,9 @@
       }
 
       if (window.HeartbeatInstance) {
-        HeartbeatInstance.subscribe('mem-m', measure, { phase: 'measure' });
-        HeartbeatInstance.subscribe('mem-c', compute, { phase: 'compute' });
-        HeartbeatInstance.subscribe('mem-r', render, { phase: 'render' });
+        HeartbeatInstance.subscribe({ id: 'mem-m', phase: 'measure', run: measure });
+        HeartbeatInstance.subscribe({ id: 'mem-c', phase: 'compute', run: compute });
+        HeartbeatInstance.subscribe({ id: 'mem-r', phase: 'render', run: render });
       }
     });
   }

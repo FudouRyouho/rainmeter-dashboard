@@ -88,9 +88,9 @@
       }
 
       if (window.HeartbeatInstance) {
-        HeartbeatInstance.subscribe('net-m', measure, { phase: 'measure' });
-        HeartbeatInstance.subscribe('net-c', compute, { phase: 'compute' });
-        HeartbeatInstance.subscribe('net-r', render, { phase: 'render' });
+        HeartbeatInstance.subscribe({ id: 'net-m', phase: 'measure', run: measure });
+        HeartbeatInstance.subscribe({ id: 'net-c', phase: 'compute', run: compute });
+        HeartbeatInstance.subscribe({ id: 'net-r', phase: 'render', run: render });
       }
     });
   }

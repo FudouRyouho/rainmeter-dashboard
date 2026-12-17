@@ -55,9 +55,9 @@
       }
 
       if (window.HeartbeatInstance) {
-        HeartbeatInstance.subscribe('top-m', measure, { phase: 'measure' });
-        HeartbeatInstance.subscribe('top-c', compute, { phase: 'compute' });
-        HeartbeatInstance.subscribe('top-r', render, { phase: 'render' });
+        HeartbeatInstance.subscribe({ id: 'top-m', phase: 'measure', run: measure });
+        HeartbeatInstance.subscribe({ id: 'top-c', phase: 'compute', run: compute });
+        HeartbeatInstance.subscribe({ id: 'top-r', phase: 'render', run: render });
       }
     });
   }
