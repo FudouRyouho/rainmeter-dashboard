@@ -1,54 +1,34 @@
-/**
- * Helper de texto: aplica clases de color según `data-state` en cada ítem.
- * Mantiene la separación de responsabilidades respecto al helper de cálculo.
- *
- * Estados → clases:
- *  - normal  → .text-normal
- *  - alerta  → .text-alerta
- *  - peligro → .text-peligro
- */
+// Translate canonical and legacy alert attributes to the existing text colors.
 (function () {
-  const MAP = { normal: 'text-normal', alerta: 'text-alerta', peligro: 'text-peligro' };
+  const MAP = { normal: 'text-normal', warn: 'text-alerta', crit: 'text-peligro', alerta: 'text-alerta', peligro: 'text-peligro' };
 
-  /**
-   * Aplica la clase de color correspondiente al estado del elemento.
-   * @param {Element} el
-   */
-  function apply(el) {
+  function apply(el, attribute) {
     if (!el) return;
-    const state = el.getAttribute('data-state');
+    const state = el.getAttribute(attribute);
     if (!state) return;
     el.classList.remove('text-normal', 'text-alerta', 'text-peligro');
     el.classList.add(MAP[state] || 'text-normal');
   }
 
-  /** Escanea el documento y aplica clases a todos los elementos con `data-state`. */
   function scan() {
-    document.querySelectorAll('[data-state]').forEach(apply);
+    document.querySelectorAll('[data-alert], [data-state]').forEach(el => {
+      apply(el, el.hasAttribute('data-alert') ? 'data-alert' : 'data-state');
+    });
   }
 
-  // Observa cambios de `data-state` en todo el árbol
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
-      if (m.type === 'attributes' && m.attributeName === 'data-state') {
-        apply(/** @type {Element} */ (m.target));
-      }
+      if (m.type === 'attributes') apply(m.target, m.attributeName);
     }
   });
 
   function start() {
     if (!document.body) return;
-    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-alert', 'data-state'] });
     scan();
   }
 
-  // Inicia cuando el documento esté listo
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
-  } else {
-    start();
-  }
-
-  // Exponer API mínima por si se requiere re-escaneo manual
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
   window.AlertText = { scan };
 })();
