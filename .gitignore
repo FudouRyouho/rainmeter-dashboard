@@ -1,10 +1,10 @@
-docs-agent/
 docs-archive/
-.archive/
-docs-temp/
-.trae/
 .log
 .patch
 HWiNFOIndexList.txt
 debug.txt
+.claude/
+.working/
 odd/
+/.unison-paths
+/design/
