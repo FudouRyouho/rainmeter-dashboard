@@ -22,7 +22,7 @@ No requiere un proceso de compilación para esta demo. Conservá las rutas relat
 
 La integración real está pensada para **Windows**: Rainmeter aloja el skin, el plugin WebView carga la interfaz y las medidas suministran los datos. Parte de la telemetría usa el registro de HWiNFO y requiere adaptar los índices al equipo.
 
-El proyecto utiliza un fork del plugin WebView. Este repositorio no incluye su binario ni una distribución verificada del fork: la demo web es la vía directa para probar el resultado sin esa dependencia.
+La integración nativa utiliza una versión modificada del plugin WebView, que el autor corrigió y probó hace unos meses. Su código y binario todavía no están publicados; queda por decidir si se publicarán en este repositorio o en un fork del proyecto original. La demo web permite explorar el widget sin esa dependencia. En esta revisión documental no se volvió a ejecutar la integración en Windows.
 
 ## Qué hay en el repositorio
 
@@ -32,6 +32,8 @@ El proyecto utiliza un fork del plugin WebView. Este repositorio no incluye su b
 | [`@Resources/`](@Resources/) | Configuración de sensores, estilos y módulos JavaScript. |
 | [`docs/`](docs/README.md) | Documentación del proyecto e historia del desarrollo. |
 | [`docs/devlog/`](docs/devlog/README.md) | Artículos originales: problemas, experimentos y aprendizajes. |
+
+Para seguir el arranque, el puente nativo y la separación de mocks, consultá el [mapa técnico actual](docs/architecture.md).
 
 ## Alcance y límites
 

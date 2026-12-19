@@ -6,7 +6,7 @@ Este texto resume decisiones y aprendizajes del proyecto. Complementa los artíc
 
 El punto de partida fue un desafío personal: integrar Rainmeter con HTML, CSS y JavaScript, usando WebView2 como host. El interés no era construir un framework, sino entender el recorrido completo entre una medida del sistema y su representación visual.
 
-El [primer artículo](01-v0.0.1-beginning.md) cuenta los problemas encontrados con el plugin WebView y el trabajo sobre un fork local. Esa experiencia forma parte de la historia; no demuestra que todas las versiones actuales del plugin original tengan los mismos problemas. El fork tampoco se publica como parte de este repositorio.
+El autor corrigió fallos de acceso a datos mediante punteros de memoria en el plugin WebView de _khanhas_, con ayuda de IA, y probó la versión modificada hace unos meses. Esa es la versión utilizada para la integración nativa; el [primer artículo](01-v0.0.1-beginning.md) cuenta su origen. Su código y binario todavía no están publicados: queda por decidir entre este repositorio y un fork del proyecto original. Esta revisión documental no repitió las pruebas en Windows; eso no cambia la corrección y las pruebas ya realizadas por el autor.
 
 ## 2. Los mocks dejaron de ser un recurso transitorio
 
@@ -30,14 +30,20 @@ Los registros de estabilización también documentaron problemas concretos: nomb
 
 ## 5. La documentación también necesitó un cierre
 
-El archivo de trabajo acumuló propuestas, pruebas de concepto, auditorías y descripciones de distintas etapas. No todas describen el sistema que se ejecuta hoy. Por ejemplo, un baseline anterior incluía un hidratador de gráficos que el HTML actual ya no carga.
+Durante el desarrollo se exploraron propuestas y pruebas de concepto que no forman parte del arranque actual, descrito en el [mapa técnico](../architecture.md):
+
+- **Direccionamiento declarativo:** se propuso resolver destinos en orden `data-target` JSON → atributos paralelos `data-target-panel`/`data-target-subpanel` → fallback `data-subpanel` y panel activo. Quedó como propuesta sin implementar, no como contrato de la navegación actual.
+- **Hidratación de gráficos:** se exploró generar SVG desde `data-graph` para reducir marcado repetido. [`graph-hydrator.js`](../../@Resources/web/graph-hydrator.js) existe, pero el HTML actual no lo carga y contiene sus SVG; no se atribuye una causa ni una fecha a ese cambio.
+- **Estado por tokens:** el piloto de `DataState` proponía tokens como `active`, `selected` y `open`, con una posible extensión a ARIA. [`data-state.js`](../../@Resources/web/data-state.js) tampoco se carga hoy; esa PoC no describe el sistema actual de alertas.
+
+El roadmap buscaba consolidar utilidades, revisar el fork y facilitar distribución y configuración. Explica una intención de aquella etapa, no una lista de errores confirmados ni un compromiso de completar cada función. El cierre con alcance reducido deja esas ampliaciones fuera del proyecto terminado.
 
 Por eso esta organización separa dos lecturas:
 
 - **El README y el índice documental** presentan lo que alguien puede explorar ahora.
 - **El DevLog** conserva el recorrido, incluso cuando un capítulo describe una idea abandonada o un objetivo que después cambió.
 
-Esta retrospectiva rescata el sentido de esas decisiones, no los checklists completos de cada auditoría. El material de archivo se conserva localmente durante esta etapa; no se publica como referencia vigente ni se elimina automáticamente.
+Esta retrospectiva resume el sentido de esas decisiones, no una lista de tareas pendientes.
 
 ## Estado final
 
@@ -50,7 +56,5 @@ La presentación pública busca que se pueda ver el resultado, probar la demo y 
 - [Comienzos del proyecto](01-v0.0.1-beginning.md).
 - [Sí, Mocking Data. No es broma.](02-v0.0.1-mock.md).
 - [Transición a v0.0.2: Awakening y Nuevo Enfoque](03-v0.0.2-awakening.md).
-
-La síntesis de estabilización también toma como antecedente el registro local `docs-archive/release/0.0.2/baseline.md`. Se menciona como fuente histórica, no como enlace público ni como especificación vigente.
 
 [Volver al DevLog](README.md) · [Documentación](../README.md) · [Proyecto](../../README.md)

@@ -6,6 +6,14 @@ Este espacio separa **cómo funciona el widget actual** de **cómo se llegó has
 
 Empezá por el [README principal](../README.md): incluye la demo en navegador, una captura y la diferencia entre los datos simulados y la integración con Rainmeter.
 
+## Cómo funciona hoy
+
+El [mapa técnico actual](architecture.md) sigue el arranque desde `index.html`: datos simulados y nativos, puente, Heartbeat, bundles, gráficos y responsables del DOM. También distingue módulos presentes que no se cargan en ese recorrido.
+
+## Material para una futura guía
+
+Las [notas provisionales de configuración](configuration-notes.md) describen las fuentes de datos y los ajustes de cada máquina. La versión modificada del plugin fue probada por el autor, pero su código y binario siguen sin publicarse. Las notas no sustituyen una guía de instalación ni ofrecen índices de sensores universales; esta revisión documental no repitió las pruebas en Windows.
+
 ## Historia del desarrollo
 
 El [DevLog](devlog/README.md) conserva los artículos originales del autor, escritos durante el desarrollo. Sus ejemplos y decisiones pertenecen a la versión que relata cada capítulo; no son instrucciones de instalación vigentes.
@@ -19,4 +27,4 @@ El [DevLog](devlog/README.md) conserva los artículos originales del autor, escr
 
 ## Alcance de esta documentación
 
-Esta publicación reúne la presentación del widget y su historia. La referencia técnica detallada se deja para una etapa posterior; no se trasladan auditorías antiguas como si fueran instrucciones vigentes.
+Esta publicación reúne la presentación del widget, el mapa técnico del arranque actual y su historia. Las guías detalladas de instalación, configuración y resolución de problemas quedan para una etapa posterior; las notas provisionales no las sustituyen.
