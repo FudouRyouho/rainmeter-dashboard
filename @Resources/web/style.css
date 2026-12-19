@@ -58,13 +58,17 @@
   --dashboard-w: 675px;
   --dashboard-h: 720px;
   --left-w: 292px; /* fijo: no se modifica */
+
+  /* Subtle Windows tokens */
+  --bg-main: #161616;
+  --radius-sm: 2px;
 }
 
 html,
 body {
   width: var(--dashboard-w);
   margin: 0;
-  background: #1e1e1e;
+  background: var(--bg-main);
   color: var(--fg);
   font-family: "Segoe UI", system-ui, -apple-system;
   font-size: var(--text-base);
@@ -114,8 +118,8 @@ body {
   height: 100%;
 }
 .tile-graph .frame {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: rgba(255, 255, 255, 0.18);
+  fill: rgba(255, 255, 255, 0.015);
+  stroke: rgba(255, 255, 255, 0.07);
 }
 .tile-graph .curve {
   fill: none;
@@ -614,13 +618,13 @@ body {
 }
 /* heredar estilos de tile para el panel derecho */
 .panel-graph .frame {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: rgba(255, 255, 255, 0.18);
+  fill: rgba(255, 255, 255, 0.02);
+  stroke: rgba(255, 255, 255, 0.06);
 }
 /* rejilla horizontal componetizada */
 /* Gridline única (tiles y panel derecho) */
 .gridline {
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: rgba(255, 255, 255, 0.025);
   stroke-width: 1;
 }
 
